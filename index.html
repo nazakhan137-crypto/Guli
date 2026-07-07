@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DomLink — Интернет и ТВ для дома</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root {
+    --color-bg: #0b1220;
+    --color-bg-alt: #101b30;
+    --color-surface: #141f38;
+    --color-surface-2: #182444;
+    --color-border: #24304f;
+    --color-text: #eef1f8;
+    --color-text-muted: #9aa6c3;
+    --color-primary: #37e2b0;
+    --color-primary-dark: #1fb98d;
+    --color-accent: #6f8bff;
+    --color-warning: #ffb454;
+    --color-danger: #ff6b6b;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 8px;
+    --font-head: "Unbounded", sans-serif;
+    --font-body: "Manrope", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+    --shadow-card: 0 20px 40px -20px rgba(0,0,0,0.5);
+    --container-w: 1160px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 600px at 80% -10%, #1a2b52 0%, var(--color-bg) 55%);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  img, svg { max-width: 100%; display: block; }
+
+  a { color: inherit; }
+
+  .container {
+    width: 100%;
+    max-width: var(--container-w);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-head);
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 18, 32, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+  .logo__mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #06121b;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .header__phone {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .header__phone-icon { color: var(--color-primary); }
+  .header__cta {
+    display: none;
+  }
+  @media (min-width: 720px) {
+    .header__cta { display: inline-flex; }
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 28px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  .btn--primary {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+    color: #06201a;
+    box-shadow: 0 12px 24px -8px rgba(55, 226, 176, 0.45);
+  }
+  .btn--primary:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -8px rgba(55, 226, 176, 0.55); }
+  .btn--ghost {
+    background: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    padding: 13px 27px;
+  }
+  .btn--ghost:hover { border-color: var(--color-accent); background: rgba(111, 139, 255, 0.08); }
+  .btn--small { padding: 10px 20px; font-size: 0.88rem; }
+  .btn--block { width: 100%; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 64px 0 56px;
+  }
+  .hero__inner {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .hero__inner { grid-template-columns: 1.1fr 0.9fr; align-items: center; }
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-primary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+    font-weight: 800;
+    margin-bottom: 18px;
+  }
+  .hero h1 span { color: var(--color-primary); }
+  .hero p.lead {
+    color: var(--color-text-muted);
+    font-size: 1.08rem;
+    max-width: 52ch;
+    margin-bottom: 28px;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .hero__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  .hero__stat-value {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--color-primary);
+  }
+  .hero__stat-label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .hero__card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-card);
+  }
+  .hero__card-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .hero__card-row:last-child { border-bottom: none; }
+  .hero__card-title { font-weight: 700; }
+  .hero__card-sub { color: var(--color-text-muted); font-size: 0.85rem; }
+  .hero__card-value { font-family: var(--font-mono); font-weight: 700; color: var(--color-primary); }
+
+  /* ---------- Section shell ---------- */
+  section { padding: 64px 0; }
+  .section-head { text-align: center; max-width: 640px; margin: 0 auto 44px; }
+  .section-head .eyebrow {
+    color: var(--color-accent);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    display: block;
+  }
+  .section-head h2 {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    margin-bottom: 12px;
+  }
+  .section-head p {
+    color: var(--color-text-muted);
+  }
+
+  /* ---------- Tariffs ---------- */
+  .tariffs {
+    display: grid;
+    gap: 24px;
+  }
+  @media (min-width: 860px) {
+    .tariffs { grid-template-columns: repeat(3, 1fr); }
+  }
+  .tariff-card {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .tariff-card--highlight {
+    border-color: var(--color-primary);
+    background: linear-gradient(180deg, rgba(55,226,176,0.08), var(--color-surface) 40%);
+  }
+  .tariff-card__badge {
+    position: absolute;
+    top: -14px;
+    left: 28px;
+    background: var(--color-primary);
+    color: #06201a;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .tariff-card__name { font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; }
+  .tariff-card__desc { color: var(--color-text-muted); font-size: 0.92rem; }
+  .tariff-card__price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--font-mono);
+  }
+  .tariff-card__price-value { font-size: 2.1rem; font-weight: 700; }
+  .tariff-card__price-period { color: var(--color-text-muted); font-size: 0.9rem; }
+  .tariff-card__speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--color-surface-2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.95rem;
+    width: fit-content;
+  }
+  .tariff-card__speed span { color: var(--color-text-muted); font-weight: 500; font-family: var(--font-body); font-size: 0.82rem; }
+  .tariff-card__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-grow: 1;
+  }
+  .tariff-card__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+  }
+  .tariff-card__list li::before {
+    content: "✓";
+    color: var(--color-primary);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* ---------- Steps ---------- */
+  .steps {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 720px) {
+    .steps { grid-template-columns: repeat(4, 1fr); }
+  }
+  .step-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+    position: relative;
+  }
+  .step-card__num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--color-bg);
+    background: var(--color-primary);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .step-card__title { font-weight: 700; margin-bottom: 8px; font-size: 1.02rem; }
+  .step-card__desc { color: var(--color-text-muted); font-size: 0.9rem; }
+
+  /* ---------- Advantages ---------- */
+  .advantages {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 720px) {
+    .advantages { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 1020px) {
+    .advantages { grid-template-columns: repeat(4, 1fr); }
+  }
+  .advantage-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .advantage-card__icon {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 14px;
+    border-radius: 12px;
+    background: var(--color-surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+  }
+  .advantage-card__title { font-weight: 700; margin-bottom: 8px; }
+  .advantage-card__desc { color: var(--color-text-muted); font-size: 0.88rem; }
+
+  /* ---------- Form ---------- */
+  .form-section {
+    background: var(--color-bg-alt);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .form-wrap {
+    display: grid;
+    gap: 40px;
+  }
+  @media (min-width: 900px) {
+    .form-wrap { grid-template-columns: 0.9fr 1.1fr; align-items: start; }
+  }
+  .form-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-card);
+  }
+  .form-row { margin-bottom: 18px; }
+  .form-row label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+  .form-row .required { color: var(--color-danger); }
+  .form-row input,
+  .form-row select {
+    width: 100%;
+    background: var(--color-surface-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+  }
+  .form-row input::placeholder { color: #5c6a8f; }
+  .form-row input:focus,
+  .form-row select:focus {
+    border-color: var(--color-accent);
+  }
+  .form-row input[aria-invalid="true"],
+  .form-row select[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  .field-error {
+    color: var(--color-danger);
+    font-size: 0.82rem;
+    margin-top: 6px;
+    min-height: 1em;
+  }
+  .form-consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    margin-bottom: 22px;
+  }
+  .form-consent input { width: auto; margin-top: 3px; }
+  .form-error {
+    color: var(--color-danger);
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    min-height: 1em;
+  }
+
+  .form-success {
+    display: none;
+    text-align: center;
+    padding: 20px 8px;
+  }
+  .form-success.is-visible { display: block; }
+  .form-success__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(55, 226, 176, 0.15);
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 1.6rem;
+  }
+  .form-success h3 { margin-bottom: 8px; }
+  .form-success p { color: var(--color-text-muted); font-size: 0.92rem; }
+  .form--hidden { display: none; }
+
+  .form-side h2 { margin-bottom: 16px; }
+  .form-side p { color: var(--color-text-muted); margin-bottom: 24px; }
+  .form-side__list { list-style: none; margin: 0 0 24px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .form-side__list li { display: flex; gap: 12px; align-items: flex-start; }
+  .form-side__list .num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-primary);
+    flex-shrink: 0;
+  }
+  .disclaimer {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    border-left: 3px solid var(--color-warning);
+    padding: 12px 16px;
+    background: rgba(255, 180, 84, 0.06);
+    border-radius: 6px;
+  }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .footer__phone {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+  .footer__phone span { color: var(--color-primary); }
+  .footer p.legal {
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    max-width: 70ch;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header__inner">
+    <a href="#top" class="logo">
+      <span class="logo__mark" aria-hidden="true">DL</span>
+      DomLink
+    </a>
+    <a class="header__phone" href="tel:+77000000000">
+      <span class="header__phone-icon" aria-hidden="true">📞</span>
+      +7 (700) 000-00-00
+    </a>
+    <a class="btn btn--primary btn--small header__cta" href="#form">Оставить заявку</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <div>
+        <span class="badge">🚀 Подключение за 1–3 дня</span>
+        <h1>Домашний интернет и ТВ <span>без очередей и лишних звонков</span></h1>
+        <p class="lead">Выберите тариф, оставьте заявку — мы перезвоним, согласуем удобное время и подключим интернет и ТВ у вас дома.</p>
+        <div class="hero__actions">
+          <a href="#tariffs" class="btn btn--primary">Смотреть тарифы</a>
+          <a href="#form" class="btn btn--ghost">Оставить заявку</a>
+        </div>
+        <div class="hero__stats">
+          <div>
+            <div class="hero__stat-value">до 500 Мбит/с</div>
+            <div class="hero__stat-label">максимальная скорость</div>
+          </div>
+          <div>
+            <div class="hero__stat-value">120+</div>
+            <div class="hero__stat-label">ТВ-каналов</div>
+          </div>
+          <div>
+            <div class="hero__stat-value">1–3 дня</div>
+            <div class="hero__stat-label">срок подключения</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__card" aria-hidden="true">
+        <div class="hero__card-row">
+          <div>
+            <div class="hero__card-title">Интернет</div>
+            <div class="hero__card-sub">до 300 Мбит/с</div>
+          </div>
+          <div class="hero__card-value">от 3 990 ₸/мес</div>
+        </div>
+        <div class="hero__card-row">
+          <div>
+            <div class="hero__card-title">ТВ</div>
+            <div class="hero__card-sub">120+ каналов</div>
+          </div>
+          <div class="hero__card-value">от 2 490 ₸/мес</div>
+        </div>
+        <div class="hero__card-row">
+          <div>
+            <div class="hero__card-title">Интернет + ТВ</div>
+            <div class="hero__card-sub">выгоднее по отдельности</div>
+          </div>
+          <div class="hero__card-value">от 5 490 ₸/мес</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TARIFFS -->
+  <section id="tariffs">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Тарифы</span>
+        <h2>Выберите подходящий вариант</h2>
+        <p>Цены указаны как ориентировочные — актуальную стоимость для вашего адреса менеджер уточнит при звонке.</p>
+      </div>
+
+      <div class="tariffs">
+        <article class="tariff-card">
+          <div class="tariff-card__name">Интернет</div>
+          <p class="tariff-card__desc">Стабильный интернет для дома и работы</p>
+          <div class="tariff-card__speed">до 300 Мбит/с <span>скорость</span></div>
+          <div class="tariff-card__price">
+            <span class="tariff-card__price-value">3 990 ₸</span>
+            <span class="tariff-card__price-period">/ мес</span>
+          </div>
+          <ul class="tariff-card__list">
+            <li>Безлимитный трафик</li>
+            <li>Wi-Fi роутер в комплекте</li>
+            <li>Подключение за 1–3 дня</li>
+            <li>Техподдержка 24/7</li>
+          </ul>
+          <button type="button" class="btn btn--ghost btn--block js-select-plan" data-plan="Интернет">Выбрать тариф</button>
+        </article>
+
+        <article class="tariff-card tariff-card--highlight">
+          <span class="tariff-card__badge">Популярный</span>
+          <div class="tariff-card__name">Интернет + ТВ</div>
+          <p class="tariff-card__desc">Максимум возможностей по выгодной цене</p>
+          <div class="tariff-card__speed">до 300 Мбит/с + 120 каналов <span>вместе выгоднее</span></div>
+          <div class="tariff-card__price">
+            <span class="tariff-card__price-value">5 490 ₸</span>
+            <span class="tariff-card__price-period">/ мес</span>
+          </div>
+          <ul class="tariff-card__list">
+            <li>Безлимитный интернет</li>
+            <li>120+ ТВ-каналов в HD</li>
+            <li>Wi-Fi роутер + ТВ-приставка</li>
+            <li>Приоритетная поддержка</li>
+          </ul>
+          <button type="button" class="btn btn--primary btn--block js-select-plan" data-plan="Интернет + ТВ">Выбрать тариф</button>
+        </article>
+
+        <article class="tariff-card">
+          <div class="tariff-card__name">ТВ</div>
+          <p class="tariff-card__desc">Цифровое телевидение без интернета</p>
+          <div class="tariff-card__speed">120+ каналов <span>в т.ч. HD</span></div>
+          <div class="tariff-card__price">
+            <span class="tariff-card__price-value">2 490 ₸</span>
+            <span class="tariff-card__price-period">/ мес</span>
+          </div>
+          <ul class="tariff-card__list">
+            <li>120+ каналов в хорошем качестве</li>
+            <li>ТВ-приставка в комплекте</li>
+            <li>Архив передач до 7 дней</li>
+            <li>Подключение за 1–3 дня</li>
+          </ul>
+          <button type="button" class="btn btn--ghost btn--block js-select-plan" data-plan="ТВ">Выбрать тариф</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section id="steps">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Как это работает</span>
+        <h2>Подключение в 4 шага</h2>
+        <p>От заявки до работающего интернета и ТВ — без визитов в офис.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <div class="step-card__num">1</div>
+          <div class="step-card__title">Заявка</div>
+          <div class="step-card__desc">Заполняете форму на сайте — имя, телефон, адрес и выбранный тариф.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-card__num">2</div>
+          <div class="step-card__title">Звонок</div>
+          <div class="step-card__desc">Менеджер перезванивает, уточняет детали и удобное время монтажа.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-card__num">3</div>
+          <div class="step-card__title">Монтаж</div>
+          <div class="step-card__desc">Специалист приезжает по адресу и подключает оборудование.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-card__num">4</div>
+          <div class="step-card__title">Готово</div>
+          <div class="step-card__desc">Интернет и ТВ работают — можно пользоваться сразу.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADVANTAGES -->
+  <section id="advantages">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Почему мы</span>
+        <h2>Просто, быстро и без переплат</h2>
+      </div>
+
+      <div class="advantages">
+        <div class="advantage-card">
+          <div class="advantage-card__icon" aria-hidden="true">⚡</div>
+          <div class="advantage-card__title">Быстрое подключение</div>
+          <div class="advantage-card__desc">Монтаж в течение 1–3 дней после заявки</div>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-card__icon" aria-hidden="true">💬</div>
+          <div class="advantage-card__title">Без звонков в офис</div>
+          <div class="advantage-card__desc">Мы перезваниваем сами — не нужно ждать на линии</div>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-card__icon" aria-hidden="true">🛠️</div>
+          <div class="advantage-card__title">Поддержка 24/7</div>
+          <div class="advantage-card__desc">Помогаем с настройкой в любое время</div>
+        </div>
+        <div class="advantage-card">
+          <div class="advantage-card__icon" aria-hidden="true">💸</div>
+          <div class="advantage-card__title">Честная цена</div>
+          <div class="advantage-card__desc">Никаких скрытых платежей — цена фиксируется заранее</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORM -->
+  <section id="form" class="form-section">
+    <div class="container form-wrap">
+      <div class="form-side">
+        <span class="eyebrow">Заявка</span>
+        <h2>Оставьте заявку на подключение</h2>
+        <p>Заполните форму — мы перезвоним в течение рабочего дня и согласуем удобное время визита мастера.</p>
+        <ul class="form-side__list">
+          <li><span class="num">01</span> Заполните имя, телефон и адрес</li>
+          <li><span class="num">02</span> Выберите подходящий тариф</li>
+          <li><span class="num">03</span> Дождитесь звонка менеджера</li>
+        </ul>
+        <p class="disclaimer">Сайт является информационным ресурсом агента/реселлера услуг связи и не представляет официальный сайт оператора связи. Указанные тарифы и цены — ориентировочные, актуальную информацию уточняйте у менеджера.</p>
+      </div>
+
+      <div class="form-card">
+        <form id="request-form" novalidate>
+          <div class="form-row">
+            <label for="name">Имя <span class="required">*</span></label>
+            <input type="text" id="name" name="name" placeholder="Введите ваше имя" autocomplete="name" required>
+            <div class="field-error" id="name-error"></div>
+          </div>
+
+          <div class="form-row">
+            <label for="phone">Телефон <span class="required">*</span></label>
+            <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel" required>
+            <div class="field-error" id="phone-error"></div>
+          </div>
+
+          <div class="form-row">
+            <label for="address">Адрес подключения <span class="required">*</span></label>
+            <input type="text" id="address" name="address" placeholder="Город, улица, дом, квартира" autocomplete="street-address" required>
+            <div class="field-error" id="address-error"></div>
+          </div>
+
+          <div class="form-row">
+            <label for="plan">Тариф</label>
+            <select id="plan" name="plan">
+              <option value="Интернет">Интернет</option>
+              <option value="Интернет + ТВ" selected>Интернет + ТВ</option>
+              <option value="ТВ">ТВ</option>
+            </select>
+          </div>
+
+          <div class="form-consent">
+            <input type="checkbox" id="consent" name="consent" required>
+            <label for="consent">Согласен(а) на обработку персональных данных для связи по заявке</label>
+          </div>
+
+          <div class="form-error" id="form-error" role="alert"></div>
+
+          <button type="submit" class="btn btn--primary btn--block" id="submit-btn">Отправить заявку</button>
+        </form>
+
+        <div class="form-success" id="form-success" role="status" aria-live="polite">
+          <div class="form-success__icon" aria-hidden="true">✓</div>
+          <h3>Заявка принята!</h3>
+          <p>Спасибо! Мы перезвоним вам в течение рабочего дня для уточнения деталей подключения.</p>
+          <button type="button" class="btn btn--ghost" id="form-reset">Оставить ещё одну заявку</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__inner">
+      <a href="#top" class="logo">
+        <span class="logo__mark" aria-hidden="true">DL</span>
+        DomLink
+      </a>
+      <a class="footer__phone" href="tel:+77000000000">Телефон: <span>+7 (700) 000-00-00</span></a>
+    </div>
+    <p class="legal">DomLink — информационный сайт агента/реселлера услуг связи. Не является официальным ресурсом оператора связи. Тарифы, цены и условия — ориентировочные и уточняются менеджером при звонке.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // Настройки EmailJS: зарегистрируйтесь на https://www.emailjs.com/,
+  // создайте Email Service и шаблон письма, затем вставьте свои ID сюда.
+  var EMAILJS_CONFIG = {
+    publicKey: "YOUR_EMAILJS_PUBLIC_KEY",
+    serviceId: "YOUR_EMAILJS_SERVICE_ID",
+    templateId: "YOUR_EMAILJS_TEMPLATE_ID",
+    toEmail: "nurzadayeva.g@telecom.kz"
+  };
+
+  if (window.emailjs) {
+    emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+  }
+
+  var form = document.getElementById("request-form");
+  var success = document.getElementById("form-success");
+  var resetBtn = document.getElementById("form-reset");
+  var planSelect = document.getElementById("plan");
+  var submitBtn = document.getElementById("submit-btn");
+  var formError = document.getElementById("form-error");
+
+  var fields = {
+    name: {
+      el: document.getElementById("name"),
+      errorEl: document.getElementById("name-error"),
+      validate: function (value) {
+        if (!value.trim()) return "Введите имя";
+        if (value.trim().length < 2) return "Имя слишком короткое";
+        return "";
+      }
+    },
+    phone: {
+      el: document.getElementById("phone"),
+      errorEl: document.getElementById("phone-error"),
+      validate: function (value) {
+        var digits = value.replace(/\D/g, "");
+        if (!value.trim()) return "Введите номер телефона";
+        if (digits.length < 10) return "Введите корректный номер телефона";
+        return "";
+      }
+    },
+    address: {
+      el: document.getElementById("address"),
+      errorEl: document.getElementById("address-error"),
+      validate: function (value) {
+        if (!value.trim()) return "Введите адрес подключения";
+        if (value.trim().length < 5) return "Укажите адрес подробнее";
+        return "";
+      }
+    }
+  };
+
+  function validateField(field) {
+    var value = field.el.value;
+    var message = field.validate(value);
+    field.errorEl.textContent = message;
+    field.el.setAttribute("aria-invalid", message ? "true" : "false");
+    return !message;
+  }
+
+  Object.keys(fields).forEach(function (key) {
+    var field = fields[key];
+    field.el.addEventListener("blur", function () {
+      validateField(field);
+    });
+    field.el.addEventListener("input", function () {
+      if (field.el.getAttribute("aria-invalid") === "true") {
+        validateField(field);
+      }
+    });
+  });
+
+  document.querySelectorAll(".js-select-plan").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var plan = button.getAttribute("data-plan");
+      if (planSelect) {
+        planSelect.value = plan;
+      }
+      var target = document.getElementById("form");
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      fields.name.el.focus();
+    });
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    formError.textContent = "";
+
+    var isValid = Object.keys(fields).reduce(function (acc, key) {
+      var fieldValid = validateField(fields[key]);
+      return acc && fieldValid;
+    }, true);
+
+    var consent = document.getElementById("consent");
+    if (!consent.checked) {
+      isValid = false;
+      consent.focus();
+    }
+
+    if (!isValid) {
+      var firstInvalid = form.querySelector('[aria-invalid="true"]');
+      if (firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    if (!window.emailjs) {
+      formError.textContent = "Сервис отправки недоступен. Попробуйте позвонить нам напрямую.";
+      return;
+    }
+
+    var templateParams = {
+      name: fields.name.el.value.trim(),
+      phone: fields.phone.el.value.trim(),
+      address: fields.address.el.value.trim(),
+      plan: planSelect.value,
+      to_email: EMAILJS_CONFIG.toEmail
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Отправляем...";
+
+    emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, templateParams)
+      .then(function () {
+        form.classList.add("form--hidden");
+        success.classList.add("is-visible");
+        success.focus();
+      })
+      .catch(function (error) {
+        formError.textContent = "Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз, либо позвоните нам.";
+        console.error("EmailJS error:", error);
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Отправить заявку";
+      });
+  });
+
+  resetBtn.addEventListener("click", function () {
+    form.reset();
+    formError.textContent = "";
+    Object.keys(fields).forEach(function (key) {
+      fields[key].errorEl.textContent = "";
+      fields[key].el.setAttribute("aria-invalid", "false");
+    });
+    success.classList.remove("is-visible");
+    form.classList.remove("form--hidden");
+    fields.name.el.focus();
+  });
+})();
+</script>
+
+</body>
+</html>
